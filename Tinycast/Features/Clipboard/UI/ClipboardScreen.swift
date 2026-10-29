@@ -1,3 +1,4 @@
+import QuickLook
 import SwiftUI
 
 struct ClipboardScreen: PaletteScreen {
@@ -48,6 +49,12 @@ struct ClipboardScreen: PaletteScreen {
         case .copyText:
             guard let item = item(at: selection), item.offersTextExtraction else { return false }
             core.clipboardCoordinator.copyImageText(item)
+            return true
+        case .quickLook:
+            guard let item = item(at: selection), let url = store.imageURL(for: item) else {
+                return false
+            }
+            vm.clipboardQuickLookURL = vm.clipboardQuickLookURL == nil ? url : nil
             return true
         case .showInFinder:
             guard let item = item(at: selection), item.kind != .text else { return false }
@@ -119,8 +126,15 @@ struct ClipboardScreen: PaletteScreen {
     }
 
     func body(selection: Int, scroll: ScrollIntent) -> AnyView {
-        AnyView(
+        @Bindable var vm = vm
+        return AnyView(
             content(selection: selection, scroll: scroll)
+                .quickLookPreview($vm.clipboardQuickLookURL)
+                .onChange(of: item(at: selection)?.id) {
+                    if vm.clipboardQuickLookURL != nil {
+                        vm.clipboardQuickLookURL = item(at: selection).flatMap(store.imageURL)
+                    }
+                }
                 .onChange(of: ClipFollowKey(id: store.items.first?.id, token: vm.followToken)) {
                     old, new in
                     follow(from: old, to: new)

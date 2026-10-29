@@ -118,6 +118,11 @@ who turns the feature off can still erase what it kept.
 
 ## Store
 
+**⌘Y previews the selected clipboard image in the system Quick Look panel.** It uses the original
+image URL, follows the selected row while open, and dismisses on a second ⌘Y, a screen change or
+palette dismissal. `ClipboardScreen` presents it through SwiftUI's `quickLookPreview` binding on
+`PaletteState`; a key-window handoff to that preview leaves the palette open.
+
 `ClipboardStore` is SQLite-backed: rows plus a trigram FTS5 index in `clipboard.sqlite3`, with image
 blobs as loose PNG files, all under `~/Library/Application Support/<bundle-id>/`. The newest 1000 rows
 are mirrored in the observable `items` window; FTS search reaches older rows.

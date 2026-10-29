@@ -25,12 +25,30 @@ struct PaletteNavigationTests {
         return vm
     }
 
+    static func clipboardQuickLookDismissal() {
+        let vm = PaletteState()
+        vm.prepare(mode: .clipboard)
+        let image = URL(fileURLWithPath: "/tmp/clipboard-preview.png")
+        vm.clipboardQuickLookURL = image
+        vm.noteVisible(true)
+        expect(vm.clipboardQuickLookURL == image, "showing the palette retains its preview")
+        vm.noteVisible(false)
+        expect(vm.clipboardQuickLookURL == nil, "hiding the palette dismisses Quick Look")
+        vm.clipboardQuickLookURL = image
+        vm.pushCarryingQuery(mode: .launcher)
+        expect(vm.clipboardQuickLookURL == nil, "Tab dismisses the clipboard preview")
+        vm.clipboardQuickLookURL = image
+        vm.prepare(mode: .clipboard)
+        expect(vm.clipboardQuickLookURL == nil, "a fresh clipboard summon dismisses its old preview")
+    }
+
     static func main() {
         openingDisarmed()
         deliberateMovementArms()
         scrollingDisarms()
         driftDoesNotRearm()
         theDisarmTokenClearsLitRows()
+        clipboardQuickLookDismissal()
 
         let vm = searchingLauncher()
         expect(!vm.canGoBack, "a prepared screen is a root with nothing behind it")

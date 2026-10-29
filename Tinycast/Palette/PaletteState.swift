@@ -10,7 +10,12 @@ struct PaletteFrame: Equatable {
 @MainActor
 @Observable
 final class PaletteState {
-    var mode: PaletteMode = .launcher { didSet { restoredSelection = nil } }
+    var mode: PaletteMode = .launcher {
+        didSet {
+            restoredSelection = nil
+            clipboardQuickLookURL = nil
+        }
+    }
     /// The screens below `mode`, innermost last: a summon starts a new one, navigating pushes on.
     private(set) var backStack: [PaletteFrame] = []
     var query: String = "" { didSet { restoredSelection = nil } }
@@ -21,6 +26,7 @@ final class PaletteState {
     var clipboardFilter: ClipboardFilter = .all {
         didSet { if oldValue != clipboardFilter { restoredSelection = nil } }
     }
+    var clipboardQuickLookURL: URL?
     var fileSearchFilter: FileSearchFilter = .all
     var emojiCategoryFilter: EmojiCategoryFilter = .all
     /// Nil means the configured default; zoom only overrides it for this picker session.
@@ -81,6 +87,7 @@ final class PaletteState {
 
     func noteVisible(_ visible: Bool) {
         isVisible = visible
+        if !visible { clipboardQuickLookURL = nil }
     }
 
     var canGoBack: Bool { !backStack.isEmpty }

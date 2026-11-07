@@ -14,9 +14,10 @@ struct RaycastImportOptions: OptionSet, Sendable {
     static let snippets = RaycastImportOptions(rawValue: 1 << 8)
     static let aliases = RaycastImportOptions(rawValue: 1 << 9)
     static let quicklinks = RaycastImportOptions(rawValue: 1 << 10)
+    static let windowShortcuts = RaycastImportOptions(rawValue: 1 << 11)
     static let all: RaycastImportOptions = [
         .shortcuts, .favorites, .emojiSkinTone, .launchAtLogin, .menuBarVisibility, .clipboardHistory,
-        .popToRoot, .compactMode, .snippets, .aliases, .quicklinks
+        .popToRoot, .compactMode, .snippets, .aliases, .quicklinks, .windowShortcuts
     ]
 }
 
@@ -33,7 +34,14 @@ enum RaycastImport {
         /// Trimmed to the chosen categories; `apply()` being per-field, dropping is enough.
         func selecting(_ options: RaycastImportOptions) -> Result {
             var trimmed = SettingsBackup()
-            if options.contains(.shortcuts) { trimmed.hotkeys = backup.hotkeys }
+            if options.contains(.shortcuts) {
+                trimmed.hotkeys = backup.hotkeys
+                trimmed.hotkeys?.windowCommands = nil
+            }
+            if options.contains(.windowShortcuts), let windowCommands = backup.hotkeys?.windowCommands {
+                trimmed.hotkeys = trimmed.hotkeys ?? SettingsBackup.HotkeyBackup()
+                trimmed.hotkeys?.windowCommands = windowCommands
+            }
             if options.contains(.favorites) { trimmed.favoriteApps = backup.favoriteApps }
             if options.contains(.aliases) { trimmed.launcherAliases = backup.launcherAliases }
 

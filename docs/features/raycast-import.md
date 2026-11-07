@@ -43,8 +43,14 @@ passphrase.
 An applications command hides the launched app's path after `::=::` in its id, resolved through
 `Bundle` to a bundle ID — the same resolution the hotkey, favorite and alias mappers all use. Hotkeys
 are `LayoutIndependent` key codes with named modifiers, and always import as a `.combo`: Raycast has no
-double-tap binding. A clipboard record's representations are nested and its timestamps carry fractional
-seconds; only an `image/*` representation whose file still exists becomes an image clip, and the rest
+double-tap binding. Window commands are their own category, **Window shortcuts**, so they can come
+over without Raycast's palette hotkey replacing ours. A window-management command names itself after
+`::-::` in its id (`c:r:window-management::-::leftHalf`); each of our 35 window commands has a Raycast
+counterpart, and Raycast's extras (sixths, desktops, Always on Top, …) are skipped. Raycast's Move
+Left/Right/Top/Bottom jump to the edge where ours nudge — the nearest equivalent, so they map.
+
+A clipboard record's representations are nested and its timestamps carry fractional seconds; only an
+`image/*` representation whose file still exists becomes an image clip, and the rest
 are counted as missing rather than dropped silently. Quicklinks land through `QuicklinkArchive.merge`,
 so they add to the library and never replace it. `{Query}` is rewritten to `{argument}`; an `openWith`
 app path (or a platform id in `openWithPlatforms`) resolves to a bundle ID the same way application

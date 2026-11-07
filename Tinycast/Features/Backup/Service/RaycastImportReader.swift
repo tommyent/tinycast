@@ -87,6 +87,7 @@ enum RaycastImportReader {
         var hotkeys = SettingsBackup.HotkeyBackup()
         var apps: [String: HotKeyBinding] = [:]
         var commands: [String: HotKeyBinding] = [:]
+        var windowCommands: [String: HotKeyBinding] = [:]
         var mapped = false
 
         if let general = settings?["general"] as? [String: Any],
@@ -112,13 +113,65 @@ enum RaycastImportReader {
                     apps[bundleID] = binding
                     mapped = true
                 }
+            case "e:r:window-management":
+                if let id = windowCommandID(fromCommandID: command["id"] as? String) {
+                    windowCommands[id.rawValue] = binding
+                    mapped = true
+                }
             default:
                 break
             }
         }
         if !apps.isEmpty { hotkeys.apps = apps }
         if !commands.isEmpty { hotkeys.commands = commands }
+        if !windowCommands.isEmpty { hotkeys.windowCommands = windowCommands }
         return mapped ? hotkeys : nil
+    }
+
+    /// Raycast's window command name → ours; one with no counterpart here is skipped.
+    private static let windowCommandIDs: [String: WindowCommand.ID] = [
+        "leftHalf": .leftHalf,
+        "rightHalf": .rightHalf,
+        "topHalf": .topHalf,
+        "bottomHalf": .bottomHalf,
+        "topLeftQuarter": .topLeftQuarter,
+        "topRightQuarter": .topRightQuarter,
+        "bottomLeftQuarter": .bottomLeftQuarter,
+        "bottomRightQuarter": .bottomRightQuarter,
+        "firstThreeFourth": .firstThreeFourths,
+        "lastThreeFourth": .lastThreeFourths,
+        "firstThird": .firstThird,
+        "centerThird": .centerThird,
+        "lastThird": .lastThird,
+        "firstTwoThird": .firstTwoThirds,
+        "lastTwoThird": .lastTwoThirds,
+        "maximize": .maximize,
+        "maximizeAlmost": .almostMaximize,
+        "reasonableSize": .reasonableSize,
+        "maximizeHeight": .maximizeHeight,
+        "maximizeWidth": .maximizeWidth,
+        "center": .center,
+        "centerHalf": .centerHalf,
+        "centerTwoThird": .centerTwoThirds,
+        "makeLarger": .makeLarger,
+        "makeSmaller": .makeSmaller,
+        "restore": .restore,
+        // Raycast's moves go to the edge; ours nudge, the nearest equivalent.
+        "moveLeft": .moveLeft,
+        "moveRight": .moveRight,
+        "moveTop": .moveUp,
+        "moveBottom": .moveDown,
+        "moveNextDisplay": .nextDisplay,
+        "movePreviousDisplay": .previousDisplay,
+        "toggleFullscreen": .toggleFullscreen,
+        "switchToPreviousSpace": .previousSpace,
+        "switchToNextSpace": .nextSpace
+    ]
+
+    /// A built-in command's name is the tail of its id, after `::-::`.
+    private static func windowCommandID(fromCommandID id: String?) -> WindowCommand.ID? {
+        guard let id, let range = id.range(of: "::-::") else { return nil }
+        return windowCommandIDs[String(id[range.upperBound...])]
     }
 
     /// A binding from a Raycast hotkey; always a `.combo`, Raycast having no double-tap.

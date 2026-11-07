@@ -12,6 +12,7 @@ struct RaycastImportSelection: View {
 
     private static let categories: [Category] = [
         .init(option: .shortcuts, symbol: "command", label: "Shortcuts"),
+        .init(option: .windowShortcuts, symbol: "rectangle.split.2x1", label: "Window shortcuts"),
         .init(option: .favorites, symbol: "star", label: "Favorites"),
         .init(option: .aliases, symbol: "character.cursor.ibeam", label: "Aliases"),
         .init(option: .emojiSkinTone, symbol: "face.smiling", label: "Emoji skin tone"),

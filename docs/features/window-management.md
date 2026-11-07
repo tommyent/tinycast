@@ -351,6 +351,7 @@ and every shortcut stays editable afterwards.
   until one is made — and while `WindowShortcutPreset.matching` reports the chosen preset as fully
   set (other commands don't count), so one edited or cleared key re-enables it.
 - **No Raycast preset.** Raycast ships its window commands unbound, so there is nothing to fill in.
+  The user's own Raycast bindings arrive through the [Raycast import](raycast-import.md#mapping).
 
 ## Wiring
 
